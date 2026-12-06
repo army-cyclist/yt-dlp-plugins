@@ -1,2 +1,44 @@
 # yt-dlp-plugins
-Some yt-dlp plugins
+
+Some personal yt-dlp plugins.
+
+## Extractors
+
+Extractors for two sites:
+
+- `chineseav.py` - https://chineseav.net
+
+  For a given generic video URL (e.g. `https://chineseav.net/{slug}/`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, and thumbnail.
+
+  The title, description and image are found in the page `<meta>` properties `og:title`, `og:description`, `og:image`, respectively. The .m3u8 URL can be found in the `src` attribute of `div.entry-content iframe` or in the content attribute of `div.entry-content meta[itemprop="embedUrl"]`. The title, description, and thumbnail are also at `div.entry-content :where(meta[itemprop="name"], meta[itemprop="description"], meta[itemprop="thumbnailUrl"])`.
+
+- `pmvhaven.py` - https://pmvhaven.com
+
+  For a given generic video URL (e.g. `https://pmvhaven.com/video/{slug}`) this extractor finds the direct .mp4 video URL to download, and finds and sets the video title, description, and thumbnail.
+
+  The title, description and image are found in the page `<meta>` properties `og:title`, `og:description`, `og:image`, respectively (though for this tite the page `<title>` should be preferred). The .mp4 video is found on the pages `__NUXT_DATA__`. Here is some javascript to extract it:
+
+  ```javascript
+  var ndat = document.getElementById('__NUXT_DATA__');
+  var narr = JSON.parse(ndat.innerText);
+  var url = narr.find((el) => typeof el === "string" && el.endsWith('.mp4'));
+  ```
+
+## Structure
+
+This is a Python project setup and managed by `uv`, while still following the required yt-dlp plugin module structure described [here][installing-plugins] and [here][add-new-site], and as seen in [yt-dlp/yt-dlp-sample-plugins][sample-plugins].
+
+Effectively, there must exist a namespace package `yt_dlp_plugins` with the following subtree:
+
+```
+yt_dlp_plugins/
+├── extractor
+    └── example_extractor.py
+└── postprocessor
+    └── example_postprocessor.py
+```
+
+
+[installing-plugins]: https://github.com/yt-dlp/yt-dlp/tree/55516e3#installing-plugins
+[add-new-site]: https://github.com/yt-dlp/yt-dlp/blob/55516e3/CONTRIBUTING.md#adding-support-for-a-new-site
+[sample-plugins]: https://github.com/yt-dlp/yt-dlp-sample-plugins
