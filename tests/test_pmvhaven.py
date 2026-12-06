@@ -9,6 +9,18 @@ from yt_dlp_plugins.extractor.pmvhaven import PMVHavenIE
 URL = 'https://pmvhaven.com/video/example-video'
 
 
+def add_nuxt_value(data, value):
+    index = len(data)
+    data.append(None)
+    if isinstance(value, list):
+        data[index] = [add_nuxt_value(data, item) for item in value]
+    elif isinstance(value, dict):
+        data[index] = {key: add_nuxt_value(data, item) for key, item in value.items()}
+    else:
+        data[index] = value
+    return index
+
+
 def webpage(nuxt_data, title='<title>Page title &amp; more</title>'):
     return f"""
         <html><head>
@@ -31,10 +43,25 @@ def extract(ydl, html):
 
 
 def test_extracts_mp4_and_prefers_page_title(ydl):
-    info = extract(
-        ydl,
-        webpage(['https://cdn.example.test/video.mp4?ignored=1', 42, 'https://cdn.example.test/video.mp4']),
+    nuxt_data = ['https://cdn.example.test/video.mp4?ignored=1', 42, 'https://cdn.example.test/video.mp4']
+    add_nuxt_value(
+        nuxt_data,
+        {
+            '_id': '6b154a4f21a73c9fb0dff3e1',
+            'videoUrl': 'https://cdn.example.test/video.mp4',
+            'contentCategory': ['pmv'],
+            'tags': ['Blowjob', 'Cumshot', 'Bbc'],
+            'uploader': 'datapamnt',
+            'uploadDate': '2026-12-06T17:09:31.093Z',
+            'duration': '5:51',
+            'durationSeconds': 351,
+            'music': [
+                {'artist': 'Example Artist', 'song': 'First Song'},
+                {'artist': 'Another Artist', 'song': 'Second Song'},
+            ],
+        },
     )
+    info = extract(ydl, webpage(nuxt_data))
 
     assert info == {
         'id': 'example-video',
@@ -47,6 +74,15 @@ def test_extracts_mp4_and_prefers_page_title(ydl):
                 'width': 1280,
                 'height': 720,
             }
+        ],
+        'categories': ['pmv'],
+        'tags': ['Blowjob', 'Cumshot', 'Bbc'],
+        'uploader': 'datapamnt',
+        'upload_date': '20261206',
+        'duration': 351,
+        'music': [
+            {'artist': 'Example Artist', 'song': 'First Song'},
+            {'artist': 'Another Artist', 'song': 'Second Song'},
         ],
         'url': 'https://cdn.example.test/video.mp4',
         'ext': 'mp4',
