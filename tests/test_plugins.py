@@ -1,0 +1,3 @@
+def test_extractors_are_discovered_by_yt_dlp(ydl):
+    assert ydl.get_info_extractor('ChineseAV').IE_NAME == 'ChineseAV'
+    assert ydl.get_info_extractor('PMVHaven').IE_NAME == 'PMVHaven'

@@ -16,7 +16,7 @@ Extractors for two sites:
 
   For a given generic video URL (e.g. `https://pmvhaven.com/video/{slug}`) this extractor finds the direct .mp4 video URL to download, and finds and sets the video title, description, and thumbnail.
 
-  The title, description and image are found in the page `<meta>` properties `og:title`, `og:description`, `og:image`, respectively (though for this tite the page `<title>` should be preferred). The .mp4 video is found on the pages `__NUXT_DATA__`. Here is some javascript to extract it:
+  The title, description and image are found in the page `<meta>` properties `og:title`, `og:description`, `og:image`, respectively (though for this site the page `<title>` should be preferred). The .mp4 video is found on the pages `__NUXT_DATA__`. Here is some javascript to extract it:
 
   ```javascript
   var ndat = document.getElementById('__NUXT_DATA__');
@@ -28,15 +28,38 @@ Extractors for two sites:
 
 This is a Python project setup and managed by `uv`, while still following the required yt-dlp plugin module structure described [here][installing-plugins] and [here][add-new-site], and as seen in [yt-dlp/yt-dlp-sample-plugins][sample-plugins].
 
-Effectively, there must exist a namespace package `yt_dlp_plugins` with the following subtree:
+`yt_dlp_plugins` is a namespace package containing the extractors:
 
 ```
 yt_dlp_plugins/
-├── extractor
-    └── example_extractor.py
-└── postprocessor
-    └── example_postprocessor.py
+└── extractor/
+    ├── chineseav.py
+    └── pmvhaven.py
 ```
+
+## Usage
+
+Sync the project environment and invoke yt-dlp through `uv`. The local namespace package is installed into the environment and discovered automatically:
+
+```shell
+uv sync
+uv run yt-dlp 'https://chineseav.net/{slug}/'
+uv run yt-dlp 'https://pmvhaven.com/video/{slug}'
+```
+
+To install the plugins into another Python environment that already has yt-dlp, run `uv pip install .` with that environment active.
+
+## Development
+
+```shell
+uv run pytest
+uv run ruff format .
+uv run ruff check .
+uv run ty check yt_dlp_plugins
+uv build
+```
+
+The tests use local HTML fixtures and do not make network requests.
 
 
 [installing-plugins]: https://github.com/yt-dlp/yt-dlp/tree/55516e3#installing-plugins
