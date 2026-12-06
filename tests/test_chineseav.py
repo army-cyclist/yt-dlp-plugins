@@ -25,6 +25,12 @@ def test_extracts_iframe_playlist_and_open_graph_metadata(ydl):
             <meta property="og:title" content="Example title">
             <meta property="og:description" content="Example description">
             <meta property="og:image" content="https://cdn.example.test/thumbnail.jpg">
+            <meta property="og:image:width" content="200">
+            <meta property="og:image:height" content="200">
+            <meta property="og:image" content="https://cdn.example.test/thumbnail.jpg">
+            <meta property="og:image:width" content="800">
+            <meta property="og:image:height" content="443">
+            <meta property="article:published_time" content="2026-11-26T18:18:13+08:00">
         </head><body>
             <div class="entry-content">
                 <iframe src="https://cdn.example.test/playlist.m3u8?token=a&amp;b=1"></iframe>
@@ -39,6 +45,14 @@ def test_extracts_iframe_playlist_and_open_graph_metadata(ydl):
         'title': 'Example title',
         'description': 'Example description',
         'thumbnail': 'https://cdn.example.test/thumbnail.jpg',
+        'thumbnails': [
+            {
+                'url': 'https://cdn.example.test/thumbnail.jpg',
+                'width': 800,
+                'height': 443,
+            }
+        ],
+        'timestamp': 1795688293,
         'formats': FORMATS,
     }
     extract_formats.assert_called_once_with(

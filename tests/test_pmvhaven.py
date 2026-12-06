@@ -16,6 +16,8 @@ def webpage(nuxt_data, title='<title>Page title &amp; more</title>'):
             <meta property="og:title" content="Open Graph title">
             <meta property="og:description" content="Example description">
             <meta property="og:image" content="https://cdn.example.test/thumbnail.jpg">
+            <meta property="og:image:width" content="1280">
+            <meta property="og:image:height" content="720">
         </head><body>
             <script type="application/json" id="__NUXT_DATA__">{json.dumps(nuxt_data)}</script>
         </body></html>
@@ -39,6 +41,13 @@ def test_extracts_mp4_and_prefers_page_title(ydl):
         'title': 'Page title & more',
         'description': 'Example description',
         'thumbnail': 'https://cdn.example.test/thumbnail.jpg',
+        'thumbnails': [
+            {
+                'url': 'https://cdn.example.test/thumbnail.jpg',
+                'width': 1280,
+                'height': 720,
+            }
+        ],
         'url': 'https://cdn.example.test/video.mp4',
         'ext': 'mp4',
     }

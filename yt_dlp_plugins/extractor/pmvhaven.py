@@ -1,7 +1,7 @@
 import re
 
 from yt_dlp.extractor.common import InfoExtractor
-from yt_dlp.utils import ExtractorError, urljoin
+from yt_dlp.utils import ExtractorError, int_or_none, urljoin
 
 
 class PMVHavenIE(InfoExtractor):
@@ -38,11 +38,23 @@ class PMVHavenIE(InfoExtractor):
             fatal=False,
         )
 
+        thumbnail = self._og_search_thumbnail(webpage, default=None)
+        thumbnails = None
+        if thumbnail:
+            thumbnails = [
+                {
+                    'url': thumbnail,
+                    'width': int_or_none(self._og_search_property('image:width', webpage, default=None)),
+                    'height': int_or_none(self._og_search_property('image:height', webpage, default=None)),
+                }
+            ]
+
         return {
             'id': video_id,
             'title': title or self._og_search_title(webpage, default=None),
             'description': self._og_search_description(webpage, default=None),
-            'thumbnail': self._og_search_thumbnail(webpage, default=None),
+            'thumbnail': thumbnail,
+            'thumbnails': thumbnails,
             'url': urljoin(url, video_url),
             'ext': 'mp4',
         }
