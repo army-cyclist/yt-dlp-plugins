@@ -4,6 +4,7 @@ import re
 
 from yt_dlp.aes import aes_cbc_decrypt_bytes
 from yt_dlp.extractor.common import InfoExtractor
+from yt_dlp.networking.exceptions import HTTPError
 from yt_dlp.utils import (
     PACKED_CODES_RE,
     ExtractorError,
@@ -160,12 +161,22 @@ class JavOpenIE(InfoExtractor):
             if not file_url:
                 continue
             if source.get('type') == 'hls' or '.m3u8' in file_url:
-                m3u8_doc, urlh = self._download_webpage_handle(
-                    file_url,
-                    video_id,
-                    note='Downloading m3u8 information',
-                    errnote='Failed to download m3u8 information',
-                )
+                try:
+                    m3u8_doc, urlh = self._download_webpage_handle(
+                        file_url,
+                        video_id,
+                        note='Downloading m3u8 information',
+                        errnote='Failed to download m3u8 information',
+                    )
+                except ExtractorError as error:
+                    # The CDN refuses to serve taken-down videos; report it as an expected unavailability
+                    if isinstance(error.cause, HTTPError) and error.cause.status in (403, 404, 451):
+                        raise ExtractorError(
+                            f'This video is unavailable (HTTP Error {error.cause.status}: {error.cause.reason})',
+                            expected=True,
+                            video_id=video_id,
+                        ) from error
+                    raise
                 hls_formats, hls_subtitles = self._parse_m3u8_formats_and_subtitles(
                     m3u8_doc,
                     urlh.url,

@@ -2,10 +2,11 @@ import base64
 import hashlib
 import json
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from yt_dlp.aes import aes_cbc_encrypt_bytes
+from yt_dlp.networking.exceptions import HTTPError
 from yt_dlp.utils import ExtractorError
 
 from yt_dlp_plugins.extractor.javopen import JavOpenIE
@@ -157,6 +158,24 @@ def test_accepts_plaintext_sources_response(ydl):
 def test_rejects_page_without_embed_payload(ydl):
     with pytest.raises(ExtractorError, match='embed payload'):
         extract(ydl, webpage='<html><body><p>No video here</p></body></html>')
+
+
+def test_reports_unavailable_when_cdn_blocks_playlist(ydl):
+    extractor = JavOpenIE(ydl)
+    response = Mock(status=451, reason='Unavailable For Legal Reasons')
+    error = ExtractorError('Failed to download m3u8 information: HTTP Error 451', cause=HTTPError(response))
+
+    def download_webpage(url, *args, **kwargs):
+        if kwargs.get('data') is not None:
+            return encrypt(json.dumps(SOURCES))
+        return EMBED_PAGE if url == EMBED_URL else WEBPAGE
+
+    with (
+        patch.object(extractor, '_download_webpage', side_effect=download_webpage),
+        patch.object(extractor, '_download_webpage_handle', side_effect=error),
+        pytest.raises(ExtractorError, match=r'This video is unavailable \(HTTP Error 451'),
+    ):
+        extractor._real_extract(URL)
 
 
 @pytest.mark.parametrize(
