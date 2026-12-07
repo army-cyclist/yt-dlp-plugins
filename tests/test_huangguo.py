@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pytest
 from yt_dlp.utils import ExtractorError
 
-from yt_dlp_plugins.extractor.huangguo import _HEADERS, HuangGuoIE
+from yt_dlp_plugins.extractor.huangguo import _HEADERS, HuangGuoIE, HuangGuoSeriesIE
 
 URL = 'https://huangguo.video/video/eqqba7hxq'
 M3U8_URL = 'https://huangguo.video/uploads/content/video/12881/master.m3u8'
@@ -93,3 +93,68 @@ def test_rejects_page_without_hls_url(ydl):
 )
 def test_valid_url(url, expected):
     assert HuangGuoIE.suitable(url) is expected
+
+
+SERIES_URL = 'https://huangguo.video/series/0oqf8vgg'
+SERIES_WEBPAGE = """
+    <html><head>
+        <meta property="og:title" content="母姐攻略红豆版 · 黄果剧场">
+        <meta property="og:description" content="《母姐攻略红豆版》是黄果剧场的连续剧，由创作者出品，标签乱伦、长辈。">
+    </head><body>
+        <h1 class="font-display text-2xl">母姐攻略红豆版</h1>
+        <a class="btn-primary focus-ring" href="/video/eqpu53dxv">开始观看</a>
+        <div class="series-ep-grid" data-episode-list data-order="desc">
+            <a href="/video/eqqrgblxl" class="series-ep-chip focus-ring has-vip" title="第3集 · 3:34">
+                <span class="series-ep-chip-text">3</span>
+                <span class="series-ep-mark is-vip">VIP</span>
+            </a>
+            <a href="/video/eqqba7hxq" class="series-ep-chip focus-ring" title="第2集 · 2:58">
+                <span class="series-ep-chip-text">2</span>
+            </a>
+            <a href="/video/eqpu53dxv" class="series-ep-chip focus-ring" title="第1集 · 3:48">
+                <span class="series-ep-chip-text">1</span>
+            </a>
+        </div>
+    </body></html>
+"""
+
+
+def extract_series(ydl, webpage=SERIES_WEBPAGE):
+    extractor = HuangGuoSeriesIE(ydl)
+
+    with patch.object(extractor, '_download_webpage', return_value=webpage):
+        return extractor._real_extract(SERIES_URL)
+
+
+def test_extracts_series_playlist(ydl):
+    info = extract_series(ydl)
+
+    assert info['_type'] == 'playlist'
+    assert info['id'] == '0oqf8vgg'
+    assert info['title'] == '母姐攻略红豆版'
+    assert info['description'] == '《母姐攻略红豆版》是黄果剧场的连续剧，由创作者出品，标签乱伦、长辈。'
+    # The grid lists episodes newest first; entries are re-sorted ascending
+    assert [(entry['_type'], entry['ie_key'], entry['url']) for entry in info['entries']] == [
+        ('url', 'HuangGuo', 'https://huangguo.video/video/eqpu53dxv'),
+        ('url', 'HuangGuo', 'https://huangguo.video/video/eqqba7hxq'),
+        ('url', 'HuangGuo', 'https://huangguo.video/video/eqqrgblxl'),
+    ]
+
+
+def test_rejects_series_without_episodes(ydl):
+    with pytest.raises(ExtractorError, match='No episodes found'):
+        extract_series(ydl, webpage='<html><body><h1>Empty series</h1></body></html>')
+
+
+@pytest.mark.parametrize(
+    ('url', 'expected'),
+    [
+        ('https://huangguo.video/series/0oqf8vgg', True),
+        ('https://www.huangguo.video/series/0oqf8vgg/?foo=bar', True),
+        ('https://huangguo.video/series/', False),
+        ('https://huangguo.video/video/eqqba7hxq', False),
+        ('https://example.com/series/0oqf8vgg', False),
+    ],
+)
+def test_series_valid_url(url, expected):
+    assert HuangGuoSeriesIE.suitable(url) is expected

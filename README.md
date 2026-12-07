@@ -44,7 +44,7 @@ Extractors for six sites:
 
 - `huangguo.py` - https://huangguo.video
 
-  For a given video URL (e.g. `https://huangguo.video/video/{id}`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, thumbnail, tags, upload date and duration.
+  For a given video URL (e.g. `https://huangguo.video/video/{id}`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, thumbnail, tags, upload date and duration. A series URL (e.g. `https://huangguo.video/series/{id}`) is extracted as a playlist of all its episodes: the `a.series-ep-chip` links in `div.series-ep-grid` (listed newest first, re-sorted ascending by episode number), with the series title from the page `h1` and description from `og:description`.
 
   The .m3u8 URL is in the `data-hls` attribute of `div.player-shell` (e.g. `/uploads/content/video/{nid}/master.m3u8`), and the poster fallback is in `data-poster`. The playlist endpoints under `/uploads/` reject requests without the browser `Sec-Fetch-Dest`/`Sec-Fetch-Mode`/`Sec-Fetch-Site` headers hls.js sends, so they are sent with every request (playlists, AES-128 key and CDN segments). The title is the page `h1.gallery-title`; description and thumbnail come from `og:description`/`og:image`; the duration is the `H:MM` `span.badge`; the video's tags are the `a.plot-tag` links; the upload date combines the year-month in `div.uploader-row` (e.g. `2026年12月`) with the month-day in the `发布` stat item (e.g. `12-07`).
 

@@ -5,6 +5,7 @@ from yt_dlp.utils import (
     ExtractorError,
     clean_html,
     extract_attributes,
+    int_or_none,
     parse_duration,
     unified_strdate,
     unified_timestamp,
@@ -80,3 +81,45 @@ class HuangGuoIE(InfoExtractor):
             'formats': formats,
             'http_headers': _HEADERS,
         }
+
+
+class HuangGuoSeriesIE(InfoExtractor):
+    _VALID_URL = r'https?://(?:www\.)?huangguo\.video/series/(?P<id>[^/?#]+)/?(?:[?#].*)?$'
+
+    def _real_extract(self, url):
+        series_id = self._match_id(url)
+        webpage = self._download_webpage(url, series_id)
+
+        # The episode grid lists a.series-ep-chip links newest first; re-sort ascending
+        episodes = []
+        for element in re.findall(r'<a\b[^>]*>.*?</a\s*>', webpage, flags=re.DOTALL | re.IGNORECASE):
+            attributes = extract_attributes(element)
+            if 'series-ep-chip' not in (attributes.get('class') or '').split():
+                continue
+            href = attributes.get('href')
+            if not href:
+                continue
+            number = int_or_none(
+                self._search_regex(
+                    r'class="series-ep-chip-text"[^>]*>\s*(\d+)', element, 'episode number', default=None
+                )
+            )
+            episodes.append((number, urljoin(url, href)))
+        if not episodes:
+            raise ExtractorError('No episodes found', expected=True, video_id=series_id)
+        episodes.sort(key=lambda episode: (episode[0] is None, episode[0] or 0))
+
+        entries = [self.url_result(episode_url, HuangGuoIE) for _, episode_url in episodes]
+
+        title = clean_html(
+            self._search_regex(
+                r'<h1[^>]*>(.*?)</h1\s*>', webpage, 'series title', default=None, flags=re.DOTALL | re.IGNORECASE
+            )
+        )
+
+        return self.playlist_result(
+            entries,
+            series_id,
+            title or self._og_search_title(webpage, default=None),
+            description=self._og_search_description(webpage, default=None),
+        )
