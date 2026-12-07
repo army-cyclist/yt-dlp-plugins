@@ -76,6 +76,43 @@ def test_extracts_video_and_metadata(ydl):
     )
 
 
+EN_URL = 'https://en.huangguo.video/video/eqqba7hxq'
+EN_WEBPAGE = """
+    <html><head>
+        <meta property="og:title" content="&quot;Mother and Sister&quot; Guide: Red Bean Edition · Episode 2 · Huangguo Theater">
+        <meta property="og:description" content="English description">
+    </head><body>
+        <div class="player-shell" data-hg-player data-content-id="12881"
+            data-hls="/uploads/content/video/12881/master.m3u8">
+            <video id="hg-player" playsinline></video>
+        </div>
+        <div class="badges">
+            <span class="badge">Series</span>
+            <span class="badge">Episode 2</span>
+            <span class="badge">2:58</span>
+        </div>
+        <h1 class="gallery-title">&quot;Mother and Sister&quot; Guide: Red Bean Edition · Episode 2</h1>
+        <div class="uploader-row">Dec 2026</div>
+        <div class="stat-item"><span>Publish</span><span class="num">12-07</span></div>
+    </body></html>
+"""
+
+
+def test_extracts_english_page_metadata(ydl):
+    extractor = HuangGuoIE(ydl)
+
+    with (
+        patch.object(extractor, '_download_webpage', return_value=EN_WEBPAGE),
+        patch.object(extractor, '_extract_m3u8_formats', return_value=FORMATS),
+    ):
+        info = extractor._real_extract(EN_URL)
+
+    assert info['id'] == 'eqqba7hxq'
+    assert info['title'] == '"Mother and Sister" Guide: Red Bean Edition · Episode 2'
+    assert info['upload_date'] == '20261207'
+    assert info['duration'] == 178
+
+
 def test_rejects_page_without_hls_url(ydl):
     with pytest.raises(ExtractorError, match='No HLS manifest URL found'):
         extract(ydl, webpage='<html><body><p>No video here</p></body></html>')
@@ -86,6 +123,7 @@ def test_rejects_page_without_hls_url(ydl):
     [
         ('https://huangguo.video/video/eqqba7hxq', True),
         ('https://www.huangguo.video/video/eqqba7hxq/?foo=bar', True),
+        ('https://en.huangguo.video/video/eqqba7hxq', True),
         ('https://huangguo.video/video/', False),
         ('https://huangguo.video/series/0oqf8vgg', False),
         ('https://example.com/video/eqqba7hxq', False),
@@ -151,6 +189,7 @@ def test_rejects_series_without_episodes(ydl):
     [
         ('https://huangguo.video/series/0oqf8vgg', True),
         ('https://www.huangguo.video/series/0oqf8vgg/?foo=bar', True),
+        ('https://en.huangguo.video/series/0oqf8vgg', True),
         ('https://huangguo.video/series/', False),
         ('https://huangguo.video/video/eqqba7hxq', False),
         ('https://example.com/series/0oqf8vgg', False),

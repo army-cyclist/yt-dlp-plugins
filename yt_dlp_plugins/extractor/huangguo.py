@@ -23,7 +23,7 @@ _HEADERS = {
 
 
 class HuangGuoIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:www\.)?huangguo\.video/video/(?P<id>[^/?#]+)/?(?:[?#].*)?$'
+    _VALID_URL = r'https?://(?:[\w-]+\.)?huangguo\.video/video/(?P<id>[^/?#]+)/?(?:[?#].*)?$'
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
@@ -59,13 +59,17 @@ class HuangGuoIE(InfoExtractor):
             self._search_regex(r'<span\s+class="badge">(\d+:\d+(?::\d+)?)</span>', webpage, 'duration', default=None)
         )
 
-        # div.uploader-row holds the year and month (e.g. "2026年12月"), the 发布
-        # stat item the month and day (e.g. "12-07"); combined they give the date
+        # div.uploader-row holds the year and month ("2026年12月" / "Dec 2026"), the
+        # 发布/Publish stat item the month and day ("12-07"); combined they give the date
         year = self._search_regex(
-            r'class="uploader-row".*?(\d{4})\s*年', webpage, 'upload year', default=None, flags=re.DOTALL
+            r'class="uploader-row"[^>]*>.*?(\d{4})', webpage, 'upload year', default=None, flags=re.DOTALL
         )
         month_day = self._search_regex(
-            r'<span>发布</span><span[^>]*>(\d{1,2}-\d{1,2})</span>', webpage, 'upload date', default=None
+            r'<span>(?:发布|Publish)</span><span[^>]*>(\d{1,2}-\d{1,2})</span>',
+            webpage,
+            'upload date',
+            default=None,
+            flags=re.IGNORECASE,
         )
         date_text = f'{year}-{month_day}' if year and month_day else None
 
@@ -84,7 +88,7 @@ class HuangGuoIE(InfoExtractor):
 
 
 class HuangGuoSeriesIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:www\.)?huangguo\.video/series/(?P<id>[^/?#]+)/?(?:[?#].*)?$'
+    _VALID_URL = r'https?://(?:[\w-]+\.)?huangguo\.video/series/(?P<id>[^/?#]+)/?(?:[?#].*)?$'
 
     def _real_extract(self, url):
         series_id = self._match_id(url)
