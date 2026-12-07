@@ -4,7 +4,7 @@ Some personal yt-dlp plugins.
 
 ## Extractors
 
-Extractors for five sites:
+Extractors for six sites:
 
 - `chineseav.py` - https://chineseav.net
 
@@ -42,6 +42,12 @@ Extractors for five sites:
 
   The .m3u8 URL is in the `data-src` attribute of `div#video-player` (e.g. `/hls/{id}/master.m3u8`), and the poster is in `data-poster`. The `data-vtt` attribute points to a WebVTT file: if its contents reference image sprites (`#xywh=`) it is exposed as a storyboard, otherwise as a subtitle track. The title is the page `h1` (without the ID `<span>`); description and thumbnail come from `og:description`/`og:image`; duration and upload date come from the `VideoObject` JSON-LD (`duration`, `uploadDate`); the video's categories are the `/video-category/` links and the uploader is the first `/video-series/` link.
 
+- `huangguo.py` - https://huangguo.video
+
+  For a given video URL (e.g. `https://huangguo.video/video/{id}`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, thumbnail, tags, upload date and duration.
+
+  The .m3u8 URL is in the `data-hls` attribute of `div.player-shell` (e.g. `/uploads/content/video/{nid}/master.m3u8`), and the poster fallback is in `data-poster`. The playlist endpoints under `/uploads/` reject requests without the browser `Sec-Fetch-Dest`/`Sec-Fetch-Mode`/`Sec-Fetch-Site` headers hls.js sends, so they are sent with every request (playlists, AES-128 key and CDN segments). The title is the page `h1.gallery-title`; description and thumbnail come from `og:description`/`og:image`; the duration is the `H:MM` `span.badge`; the video's tags are the `a.plot-tag` links; the upload date combines the year-month in `div.uploader-row` (e.g. `2026年12月`) with the month-day in the `发布` stat item (e.g. `12-07`).
+
 
 ## Structure
 
@@ -54,6 +60,7 @@ yt_dlp_plugins/
 └── extractor/
     ├── 18jav.py
     ├── chineseav.py
+    ├── huangguo.py
     ├── javopen.py
     ├── pmvhaven.py
     └── xchina.py
