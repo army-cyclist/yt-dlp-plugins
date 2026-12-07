@@ -4,7 +4,7 @@ Some personal yt-dlp plugins.
 
 ## Extractors
 
-Extractors for three sites:
+Extractors for four sites:
 
 - `chineseav.py` - https://chineseav.net
 
@@ -30,6 +30,12 @@ Extractors for three sites:
 
   The video iframe is hidden behind the site's anti-bot check: `div#sys-data-vault textarea#raw-payload` holds a base64-encoded `<iframe>` whose `src` is a streamdesi.com embed page. The embed page contains an [aaencode][aaencode]-obfuscated script (itself containing a Dean Edwards packed payload) that sets `window` config values (`apx`, `kaken`, `__ts`, `__nc`, `__sg`). The extractor POSTs `kaken` to the API URL (`atob(apx)` with `-config` removed) with the `X-Ts`/`X-Nc`/`X-Sg` headers, then decrypts the response (AES-256-CBC, PBKDF2-SHA256 key derived from `__ts`/`__nc`) to get the video sources JSON (HLS URL, title, poster, subtitle tracks). The page `<meta>` properties `og:title`, `og:description`, `og:image` provide metadata fallbacks; categories, uploader and upload date come from the `.video-details` block.
 
+- `18jav.py` - https://18jav.tv
+
+  For a given video URL (e.g. `https://18jav.tv/videos/{id}`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, thumbnail, categories, tags and upload date.
+
+  The .m3u8 URL is in the inline script variable `var hlsUrl = "..."`. Note that the HLS CDN (`s7.hshdkshd.com`) rejects requests without a browser `User-Agent`, so one is sent with every request (page, playlist and segments via `http_headers`). The title, description and thumbnail come from the `og:title`, `og:description` and `og:image` `<meta>` properties; the video's own categories and tags are the `h5.tags` links inside `div.video-info` (`/categories/` vs `/tags/`), and the upload date is the `YYYY-MM-DD` in `div.info-header`.
+
 
 ## Structure
 
@@ -40,6 +46,7 @@ This is a Python project setup and managed by `uv`, while still following the re
 ```
 yt_dlp_plugins/
 └── extractor/
+    ├── 18jav.py
     ├── chineseav.py
     ├── javopen.py
     └── pmvhaven.py
