@@ -4,7 +4,7 @@ Some personal yt-dlp plugins.
 
 ## Extractors
 
-Extractors for two sites:
+Extractors for three sites:
 
 - `chineseav.py` - https://chineseav.net
 
@@ -24,6 +24,13 @@ Extractors for two sites:
   var url = narr.find((el) => typeof el === "string" && el.endsWith('.mp4'));
   ```
 
+- `javopen.py` - https://javopen.co
+
+  For a given generic video URL (e.g. `https://javopen.co/video/{slug}/`), this extractor finds the download URL and sets the relevant metadata.
+
+  The video iframe is hidden behind the site's anti-bot check: `div#sys-data-vault textarea#raw-payload` holds a base64-encoded `<iframe>` whose `src` is a streamdesi.com embed page. The embed page contains an [aaencode][aaencode]-obfuscated script (itself containing a Dean Edwards packed payload) that sets `window` config values (`apx`, `kaken`, `__ts`, `__nc`, `__sg`). The extractor POSTs `kaken` to the API URL (`atob(apx)` with `-config` removed) with the `X-Ts`/`X-Nc`/`X-Sg` headers, then decrypts the response (AES-256-CBC, PBKDF2-SHA256 key derived from `__ts`/`__nc`) to get the video sources JSON (HLS URL, title, poster, subtitle tracks). The page `<meta>` properties `og:title`, `og:description`, `og:image` provide metadata fallbacks; categories, uploader and upload date come from the `.video-details` block.
+
+
 ## Structure
 
 This is a Python project setup and managed by `uv`, while still following the required yt-dlp plugin module structure described [here][installing-plugins] and [here][add-new-site], and as seen in [yt-dlp/yt-dlp-sample-plugins][sample-plugins].
@@ -34,6 +41,7 @@ This is a Python project setup and managed by `uv`, while still following the re
 yt_dlp_plugins/
 └── extractor/
     ├── chineseav.py
+    ├── javopen.py
     └── pmvhaven.py
 ```
 
@@ -62,6 +70,7 @@ uv build
 The tests use local HTML fixtures and do not make network requests.
 
 
+[aaencode]: http://utf-8.jp/public/aaencode.html
 [installing-plugins]: https://github.com/yt-dlp/yt-dlp/tree/55516e3#installing-plugins
 [add-new-site]: https://github.com/yt-dlp/yt-dlp/blob/55516e3/CONTRIBUTING.md#adding-support-for-a-new-site
 [sample-plugins]: https://github.com/yt-dlp/yt-dlp-sample-plugins
