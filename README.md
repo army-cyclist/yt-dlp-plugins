@@ -4,7 +4,7 @@ Some personal yt-dlp plugins.
 
 ## Extractors
 
-Extractors for four sites:
+Extractors for five sites:
 
 - `chineseav.py` - https://chineseav.net
 
@@ -36,6 +36,12 @@ Extractors for four sites:
 
   The .m3u8 URL is in the inline script variable `var hlsUrl = "..."`. Note that the HLS CDN (`s7.hshdkshd.com`) rejects requests without a browser `User-Agent`, so one is sent with every request (page, playlist and segments via `http_headers`). The title, description and thumbnail come from the `og:title`, `og:description` and `og:image` `<meta>` properties; the video's own categories and tags are the `h5.tags` links inside `div.video-info` (`/categories/` vs `/tags/`), and the upload date is the `YYYY-MM-DD` in `div.info-header`.
 
+- `xchina.py` - https://en.xchina.co
+
+  For a given video URL (e.g. `https://en.xchina.co/video/{id}`) this extractor finds the .m3u8 playlist URL to download, and finds and sets the video title, description, thumbnail, categories, uploader, upload date, duration and subtitles.
+
+  The .m3u8 URL is in the `data-src` attribute of `div#video-player` (e.g. `/hls/{id}/master.m3u8`), and the poster is in `data-poster`. The `data-vtt` attribute points to a WebVTT file: if its contents reference image sprites (`#xywh=`) it is exposed as a storyboard, otherwise as a subtitle track. The title is the page `h1` (without the ID `<span>`); description and thumbnail come from `og:description`/`og:image`; duration and upload date come from the `VideoObject` JSON-LD (`duration`, `uploadDate`); the video's categories are the `/video-category/` links and the uploader is the first `/video-series/` link.
+
 
 ## Structure
 
@@ -49,7 +55,8 @@ yt_dlp_plugins/
     ├── 18jav.py
     ├── chineseav.py
     ├── javopen.py
-    └── pmvhaven.py
+    ├── pmvhaven.py
+    └── xchina.py
 ```
 
 ## Usage
